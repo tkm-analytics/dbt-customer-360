@@ -20,4 +20,3 @@ models:
 vars:
   as_of_date: "2025-07-10"
   active_window_days: 90
-  active_window_days: 90
