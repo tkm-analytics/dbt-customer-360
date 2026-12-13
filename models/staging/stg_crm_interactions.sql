@@ -10,8 +10,7 @@ renamed as (
         interaction_id,
         customer_id,
         interaction_type,
-        interaction_date,
-        channel_notes
+        interaction_date
 
     from source
 

@@ -12,22 +12,26 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: [true, false]
+              arguments:
+                values: [true, false]
       - name: product_segment
         tests:
           - not_null
           - accepted_values:
-              values: ['Savings+CreditCard', 'CreditCardOnly', 'SavingsOnly', 'NoProduct']
+              arguments:
+                values: ['Savings+CreditCard', 'CreditCardOnly', 'SavingsOnly', 'NoProduct']
       - name: customer_value_tier
         tests:
           - not_null
           - accepted_values:
-              values: ['NoActivity', 'Low', 'Mid', 'High']
+              arguments:
+                values: ['NoActivity', 'Low', 'Mid', 'High']
       - name: tenure_band
         tests:
           - not_null
           - accepted_values:
-              values: ['0-6mo', '6-12mo', '1-2yr', '2yr+']
+              arguments:
+                values: ['0-6mo', '6-12mo', '1-2yr', '2yr+']
       - name: total_transaction_value
         tests:
           - not_null
