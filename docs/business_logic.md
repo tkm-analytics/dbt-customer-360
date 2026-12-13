@@ -50,3 +50,15 @@ Defined as the sum of **absolute** transaction amounts, not net. A customer who 
 50 dbt tests: uniqueness/not-null on all primary keys, referential integrity (`relationships`) between staging models, `accepted_values` on categorical columns (including derived segments/tiers), a custom `accepted_range` check on age, and 5 singular/audit tests — duplicate email/mobile detection, credit balance vs. limit, future-dated transaction detection, and row-count reconciliation between `stg_customers` and `customer_360`.
 
 Result: 37 pass, 2 expected warnings (the known duplicate email/mobile findings above).
+
+## 5. Performance & Reporting Optimization
+
+### Materialization strategy
+- **Staging and intermediate models are views**, not tables. They're cheap to keep in sync (recomputed on each `dbt build` directly from current bronze data, no storage duplication) and are not meant to be queried directly by BI tools — they exist purely as internal building blocks.
+- **`customer_360` is materialized as a table.** This is the one model actually consumed by reporting tools, so the aggregation cost (joining 4 models, deriving 10+ business metrics) is paid once at build time rather than on every dashboard refresh or ad-hoc query.
+
+### Denormalization for BI consumption
+`customer_360` is deliberately a single, flat, one-row-per-customer table — every product, transaction, and interaction metric is pre-aggregated and pre-joined. This means Power BI or Tableau can connect directly to this one table with **no further relationship modeling, joins, or calculated measures required** for the core metrics; a report builder gets a ready-to-use flat file rather than a star schema they'd need to assemble themselves.
+
+### Scaling considerations (not required at current volume, noted for completeness)
+At ~100,000 customers and ~1.27M total source rows, no partitioning or clustering is needed — a full rebuild completes in seconds on a Serverless SQL Warehouse. At meaningfully larger scale, the recommended approach on Databricks would be **Delta Liquid Clustering** on `customer_360`, clustered on `customer_id` (the natural join/lookup key) and optionally `customer_value_tier` or `is_active_customer` (the columns most likely to be filtered or grouped on in dashboards). Liquid Clustering is preferred over traditional static partitioning here because it adapts to query patterns and handles the high cardinality of `customer_id` without the small-file problems a naive partition-by-customer strategy would cause.
