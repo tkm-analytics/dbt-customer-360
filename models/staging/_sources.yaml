@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: workspace
+    schema: bronze
+    tables:
+      - name: customer_raw
+      - name: product_enrollments
+      - name: crm_interactions
+      - name: transaction_history
