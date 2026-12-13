@@ -10,21 +10,26 @@ models:
       - name: email
         tests:
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: mobile
         tests:
           - unique:
-              severity: warn
+              config:
+                severity: warn
       - name: gender
         tests:
           - accepted_values:
-              values: ['Male', 'Female']
+              arguments:
+                values: ['Male', 'Female']
       - name: age_years
         tests:
           - accepted_range:
-              min_value: 0
-              max_value: 120
-              severity: warn
+              config:
+                severity: warn
+              arguments:
+                min_value: 0
+                max_value: 120
 
   - name: stg_product_enrollments
     columns:
@@ -36,12 +41,14 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('stg_customers')
-              field: customer_id
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
       - name: product_type
         tests:
           - accepted_values:
-              values: ['Savings', 'Credit Card']
+              arguments:
+                values: ['Savings', 'Credit Card']
 
   - name: stg_crm_interactions
     columns:
@@ -53,12 +60,14 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('stg_customers')
-              field: customer_id
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
       - name: interaction_type
         tests:
           - accepted_values:
-              values: ['Call', 'Chat', 'Email']
+              arguments:
+                values: ['Call', 'Chat', 'Email']
 
   - name: stg_transaction_history
     columns:
@@ -70,11 +79,13 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('stg_product_enrollments')
-              field: product_id
+              arguments:
+                to: ref('stg_product_enrollments')
+                field: product_id
       - name: customer_id
         tests:
           - not_null
           - relationships:
-              to: ref('stg_customers')
-              field: customer_id
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id

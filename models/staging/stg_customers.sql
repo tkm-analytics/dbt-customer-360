@@ -15,9 +15,9 @@ renamed as (
         cast(mobile as string) as mobile,
         gender,
         date_of_birth,
-        cast(datediff('year', date_of_birth, {{ as_of_date() }}) as int) as age_years,
+        cast(datediff(year, date_of_birth, {{ as_of_date() }}) as int) as age_years,
         signup_date,
-        cast(datediff('day', signup_date, {{ as_of_date() }}) as int) as tenure_days
+        cast(datediff(day, signup_date, {{ as_of_date() }}) as int) as tenure_days
 
     from source
 

@@ -16,7 +16,7 @@ aggregated as (
         avg(transaction_amount) as avg_transaction_value,
         min(transaction_date) as first_transaction_date,
         max(transaction_date) as last_transaction_date,
-        cast(datediff('day', max(transaction_date), {{ as_of_date() }}) as int) as days_since_last_transaction
+        cast(datediff(day, max(transaction_date), {{ as_of_date() }}) as int) as days_since_last_transaction
 
     from transactions
     group by customer_id
