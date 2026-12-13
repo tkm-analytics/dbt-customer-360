@@ -6,6 +6,10 @@ sources:
     schema: bronze
     tables:
       - name: customer_raw
+        description: "Raw customer profile data as sourced from the bank's core system."
       - name: product_enrollments
+        description: "Raw record of each product (Savings or Credit Card) a customer is enrolled in."
       - name: crm_interactions
+        description: "Raw log of CRM contact events (calls, chats, emails) per customer."
       - name: transaction_history
+        description: "Raw transaction-level ledger for every product."

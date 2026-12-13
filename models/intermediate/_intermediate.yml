@@ -2,29 +2,91 @@ version: 2
 
 models:
   - name: int_product_latest_balance
+    description: "One row per product: its most recent transaction's closing balance."
     columns:
       - name: product_id
+        description: "The product this latest balance belongs to."
         tests:
           - unique
           - not_null
+      - name: customer_id
+        description: "The customer who owns this product."
+      - name: latest_closing_balance
+        description: "Closing balance as of the most recent transaction on this product."
+      - name: latest_transaction_timestamp
+        description: "Timestamp of the most recent transaction on this product."
 
   - name: int_customer_product_holdings
+    description: "One row per customer: aggregated product counts, limits, and balances."
     columns:
       - name: customer_id
+        description: "Unique customer identifier."
         tests:
           - unique
           - not_null
+      - name: total_products_held
+        description: "Total number of products (Savings + Credit Card) held by this customer."
+      - name: savings_accounts_held
+        description: "Number of Savings accounts held."
+      - name: credit_cards_held
+        description: "Number of Credit Card products held."
+      - name: has_savings_account
+        description: "True if the customer holds at least one Savings account."
+      - name: has_credit_card
+        description: "True if the customer holds at least one Credit Card."
+      - name: total_credit_limit
+        description: "Sum of credit limits across all Credit Card products held."
+      - name: total_savings_balance
+        description: "Sum of latest closing balances across all Savings accounts."
+      - name: total_credit_card_balance
+        description: "Sum of latest closing balances across all Credit Card products."
+      - name: products_with_no_transactions
+        description: "Count of this customer's products that have never had a transaction (data-quality signal)."
 
   - name: int_customer_transactions
+    description: "One row per customer: aggregated transaction activity."
     columns:
       - name: customer_id
+        description: "Unique customer identifier."
         tests:
           - unique
           - not_null
+      - name: total_transaction_count
+        description: "Total number of transactions across all products."
+      - name: total_transaction_value
+        description: "Sum of absolute transaction amounts; the primary activity-volume measure."
+      - name: net_transaction_value
+        description: "Sum of signed transaction amounts (inflows minus outflows)."
+      - name: total_inflows
+        description: "Sum of positive transaction amounts."
+      - name: total_outflows
+        description: "Sum of absolute negative transaction amounts."
+      - name: avg_transaction_value
+        description: "Average signed transaction amount."
+      - name: first_transaction_date
+        description: "Date of this customer's earliest transaction."
+      - name: last_transaction_date
+        description: "Date of this customer's most recent transaction."
+      - name: days_since_last_transaction
+        description: "Days between last_transaction_date and as_of_date."
 
   - name: int_customer_interactions
+    description: "One row per customer: aggregated CRM interaction activity."
     columns:
       - name: customer_id
+        description: "Unique customer identifier."
         tests:
           - unique
           - not_null
+      - name: total_interaction_count
+        description: "Total number of CRM interactions across all channels."
+      - name: call_count
+        description: "Number of Call interactions."
+      - name: chat_count
+        description: "Number of Chat interactions."
+      - name: email_count
+        description: "Number of Email interactions."
+      - name: last_interaction_date
+        description: "Date of this customer's most recent CRM interaction."
+      - name: days_since_last_interaction
+        description: "Days between last_interaction_date and as_of_date."

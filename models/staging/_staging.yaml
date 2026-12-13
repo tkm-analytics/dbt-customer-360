@@ -2,27 +2,41 @@ version: 2
 
 models:
   - name: stg_customers
+    description: "One row per customer: cleaned and de-duplicated customer profile."
     columns:
       - name: customer_id
+        description: "Unique identifier for a customer."
         tests:
           - unique
           - not_null
+      - name: first_name
+        description: "Customer's first name."
+      - name: last_name
+        description: "Customer's last name."
+      - name: full_name
+        description: "Concatenated first and last name."
       - name: email
+        description: "Customer's email address, lower-cased and trimmed."
         tests:
           - unique:
               config:
                 severity: warn
       - name: mobile
+        description: "Customer's mobile number, preserved as a string to retain leading zeros."
         tests:
           - unique:
               config:
                 severity: warn
       - name: gender
+        description: "Customer's gender."
         tests:
           - accepted_values:
               arguments:
                 values: ['Male', 'Female']
+      - name: date_of_birth
+        description: "Customer's date of birth."
       - name: age_years
+        description: "Customer's age in years as of as_of_date."
         tests:
           - accepted_range:
               config:
@@ -30,14 +44,21 @@ models:
               arguments:
                 min_value: 0
                 max_value: 120
+      - name: signup_date
+        description: "Date the customer signed up with the bank."
+      - name: tenure_days
+        description: "Number of days since signup_date, relative to as_of_date."
 
   - name: stg_product_enrollments
+    description: "One row per product enrollment: cleaned product holding records."
     columns:
       - name: product_id
+        description: "Unique identifier for a product enrollment."
         tests:
           - unique
           - not_null
       - name: customer_id
+        description: "The customer who holds this product."
         tests:
           - not_null
           - relationships:
@@ -45,18 +66,26 @@ models:
                 to: ref('stg_customers')
                 field: customer_id
       - name: product_type
+        description: "Type of product: Savings or Credit Card."
         tests:
           - accepted_values:
               arguments:
                 values: ['Savings', 'Credit Card']
+      - name: enrollment_date
+        description: "Date the product was opened."
+      - name: credit_limit
+        description: "Credit limit for Credit Card products; 0 for Savings accounts."
 
   - name: stg_crm_interactions
+    description: "One row per CRM contact event."
     columns:
       - name: interaction_id
+        description: "Unique identifier for a CRM interaction."
         tests:
           - unique
           - not_null
       - name: customer_id
+        description: "The customer involved in this interaction."
         tests:
           - not_null
           - relationships:
@@ -64,18 +93,24 @@ models:
                 to: ref('stg_customers')
                 field: customer_id
       - name: interaction_type
+        description: "Channel used: Call, Chat, or Email."
         tests:
           - accepted_values:
               arguments:
                 values: ['Call', 'Chat', 'Email']
+      - name: interaction_date
+        description: "Date of the interaction."
 
   - name: stg_transaction_history
+    description: "One row per transaction across all products."
     columns:
       - name: transaction_id
+        description: "Unique identifier for a transaction."
         tests:
           - unique
           - not_null
       - name: product_id
+        description: "The product this transaction occurred on."
         tests:
           - not_null
           - relationships:
@@ -83,9 +118,18 @@ models:
                 to: ref('stg_product_enrollments')
                 field: product_id
       - name: customer_id
+        description: "The customer who owns the product this transaction occurred on."
         tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('stg_customers')
                 field: customer_id
+      - name: transaction_amount
+        description: "Transaction amount; positive for inflows, negative for outflows."
+      - name: closing_balance
+        description: "Account balance immediately after this transaction."
+      - name: transaction_timestamp
+        description: "Full timestamp of the transaction."
+      - name: transaction_date
+        description: "Date component of the transaction timestamp."
