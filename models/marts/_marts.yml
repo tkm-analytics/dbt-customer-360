@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: customer_360
+    description: "Gold-layer customer 360 table: one row per customer, combining profile, product holdings, transaction activity, and CRM interactions."
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: is_active_customer
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+      - name: product_segment
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Savings+CreditCard', 'CreditCardOnly', 'SavingsOnly', 'NoProduct']
+      - name: customer_value_tier
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['NoActivity', 'Low', 'Mid', 'High']
+      - name: tenure_band
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['0-6mo', '6-12mo', '1-2yr', '2yr+']
+      - name: total_transaction_value
+        tests:
+          - not_null
