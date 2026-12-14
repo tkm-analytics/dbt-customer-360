@@ -11,6 +11,9 @@ clean-targets:
   - "dbt_packages"
 models:
   customer_360:
+    +persist_docs:
+      relation: true
+      columns: true
     staging:
       +materialized: view
       +schema: silver
