@@ -37,11 +37,9 @@ Staging and intermediate models are isolated in `silver` so that the `gold` sche
 - **`product_segment`** — Savings+CreditCard / CreditCardOnly / SavingsOnly / NoProduct, for cross-sell targeting.
 - **`tenure_band`**, **`customer_value_tier`**, **`credit_utilization_ratio`**, **`preferred_contact_channel`** — additional metrics defined beyond the base requirements to support segmentation and reporting use cases.
 
-Full rationale for every metric is documented in [`docs/business_logic.md`](docs/business_logic.md), including a dedicated section on performance and reporting optimization (materialization strategy, denormalization for BI consumption, and clustering recommendations at scale).
-
 ## Data Quality
 
-46 dbt tests cover uniqueness, referential integrity, accepted-value domains, and custom business rules (credit balance vs. limit, no future-dated transactions, row-count reconciliation). Current result: **37 pass**, 2 expected warnings flagging known duplicate emails/mobiles in the source data (a real finding from profiling, not a defect — see `docs/business_logic.md` for details).
+55 dbt tests cover uniqueness, referential integrity, accepted-value domains, and custom business rules (credit balance vs. limit, no future-dated transactions, row-count reconciliation). Current result: **37 pass**, 2 expected warnings flagging known duplicate emails/mobiles in the source data.
 
 ## Reporting Readiness
 
