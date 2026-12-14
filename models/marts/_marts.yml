@@ -5,33 +5,111 @@ models:
     description: "Gold-layer customer 360 table: one row per customer, combining profile, product holdings, transaction activity, and CRM interactions."
     columns:
       - name: customer_id
+        description: "Unique identifier for the customer; primary key of this mart."
         tests:
           - unique
           - not_null
+      - name: first_name
+        description: "Customer's first name."
+      - name: last_name
+        description: "Customer's last name."
+      - name: full_name
+        description: "Concatenated first and last name."
+      - name: email
+        description: "Customer's email address, lower-cased and trimmed."
+      - name: mobile
+        description: "Customer's mobile number, preserved as a string to retain leading zeros."
+      - name: gender
+        description: "Customer's gender."
+      - name: date_of_birth
+        description: "Customer's date of birth."
+      - name: age_years
+        description: "Customer's age in whole years, calculated from date_of_birth as of the analysis date."
+      - name: signup_date
+        description: "Date the customer signed up with the bank."
+      - name: tenure_days
+        description: "Number of days between signup_date and the analysis date (as_of_date)."
+      - name: total_products_held
+        description: "Count of distinct products (savings accounts + credit cards) currently held by the customer."
+      - name: savings_accounts_held
+        description: "Count of savings account products held by the customer."
+      - name: credit_cards_held
+        description: "Count of credit card products held by the customer."
+      - name: has_savings_account
+        description: "Flag indicating the customer holds at least one savings account."
+      - name: has_credit_card
+        description: "Flag indicating the customer holds at least one credit card."
+      - name: total_credit_limit
+        description: "Sum of assigned credit limits across the customer's credit card products, sourced directly from product enrollment data (not derived from transactions)."
+      - name: total_savings_balance
+        description: "Sum of the customer's savings account balances, derived from each savings product's most recent transaction closing balance."
+      - name: total_credit_card_balance
+        description: "Sum of the customer's credit card balances, derived from each credit card product's most recent transaction closing balance."
+      - name: products_with_no_transactions
+        description: "Count of the customer's products that have never had a transaction posted against them — a data-quality / engagement signal."
+      - name: total_transaction_count
+        description: "Total number of transactions posted across all of the customer's products."
+      - name: total_transaction_value
+        description: "Sum of the absolute value of all the customer's transactions."
+        tests:
+          - not_null
+      - name: net_transaction_value
+        description: "Total inflows minus total outflows across all of the customer's transactions."
+      - name: total_inflows
+        description: "Sum of all incoming (credit) transaction amounts for the customer."
+      - name: total_outflows
+        description: "Sum of all outgoing (debit) transaction amounts for the customer."
+      - name: avg_transaction_value
+        description: "Average absolute transaction value across the customer's transaction history."
+      - name: first_transaction_date
+        description: "Date of the customer's earliest recorded transaction."
+      - name: last_transaction_date
+        description: "Date of the customer's most recent recorded transaction."
+      - name: days_since_last_transaction
+        description: "Number of days between the customer's last_transaction_date and the analysis date (as_of_date)."
+      - name: total_interaction_count
+        description: "Total number of CRM interactions (calls, chats, emails) recorded for the customer."
+      - name: call_count
+        description: "Number of CRM interactions with channel type Call."
+      - name: chat_count
+        description: "Number of CRM interactions with channel type Chat."
+      - name: email_count
+        description: "Number of CRM interactions with channel type Email."
+      - name: last_interaction_date
+        description: "Date of the customer's most recent CRM interaction."
+      - name: days_since_last_interaction
+        description: "Number of days between the customer's last_interaction_date and the analysis date (as_of_date)."
+      - name: days_since_last_activity
+        description: "The smaller of days_since_last_transaction and days_since_last_interaction — days since the customer's most recent activity of either kind."
       - name: is_active_customer
+        description: "Flag indicating the customer had a transaction or CRM interaction within the configurable active_window_days (default 90 days) of the analysis date."
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [true, false]
       - name: product_segment
+        description: "Customer's product-holding segment, based on which product types they hold: Savings+CreditCard, CreditCardOnly, SavingsOnly, or NoProduct."
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['Savings+CreditCard', 'CreditCardOnly', 'SavingsOnly', 'NoProduct']
-      - name: customer_value_tier
-        tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['NoActivity', 'Low', 'Mid', 'High']
       - name: tenure_band
+        description: "Customer's tenure bucketed into bands based on tenure_days: 0-6mo, 6-12mo, 1-2yr, or 2yr+."
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['0-6mo', '6-12mo', '1-2yr', '2yr+']
-      - name: total_transaction_value
+      - name: customer_value_tier
+        description: "Customer's value tier, based on total_transaction_value: NoActivity, Low, Mid, or High."
         tests:
           - not_null
+          - accepted_values:
+              arguments:
+                values: ['NoActivity', 'Low', 'Mid', 'High']
+      - name: credit_utilization_ratio
+        description: "Customer's credit card balance as a proportion of their total credit limit (total_credit_card_balance / total_credit_limit); null where the customer holds no credit card."
+      - name: preferred_contact_channel
+        description: "The CRM interaction channel (Call, Chat, or Email) most frequently used by the customer."
